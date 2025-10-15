@@ -3,6 +3,7 @@ README.md
 pyproject.toml
 ./smart_server/__init__.py
 ./smart_server/server.py
+./smart_server/setup.py
 ./smart_server/static/favicon.ico
 ./smart_server/static/index.html
 ./smart_server/static/assets/defaultLocale-DLoyDgUv.js
@@ -22,6 +23,7 @@ smart-choice/smart_choice/tornado_graph.py
 smart-choice/smart_choice/value_sensitivity.py
 smart_server/__init__.py
 smart_server/server.py
+smart_server/setup.py
 smart_server.egg-info/PKG-INFO
 smart_server.egg-info/SOURCES.txt
 smart_server.egg-info/dependency_links.txt
