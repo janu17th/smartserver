@@ -20,6 +20,7 @@ sequence of use is the following:
 
 
 """
+
 import json
 from typing import Any, Union, List
 import copy
@@ -90,7 +91,6 @@ class DecisionTree:
     #
     #
     def __init__(self, nodes: DataNodes) -> None:
-
         self._tree_nodes = None
         self._data_nodes = nodes.copy()
         self._initial_variable = list(nodes.data.keys())[0]
@@ -163,7 +163,6 @@ class DecisionTree:
         # tag_prob: is the probability of the branch of the predecesor (chance) node
         #
         for node in self._tree_nodes:
-
             if "successors" not in node.keys():
                 continue
 
@@ -193,7 +192,6 @@ class DecisionTree:
                     self._tree_nodes[successor]["tag_value"] = value
 
     def _set_payoff_fn(self):
-
         for node in self._tree_nodes:
             if node.get("type") == "TERMINAL":
                 name = node.get("name")
@@ -205,7 +203,6 @@ class DecisionTree:
         def dispatch(
             probability: float, conditions: dict, idx: int, args: dict
         ) -> None:
-
             args = args.copy()
 
             if "tag_name" in self._tree_nodes[idx].keys():
@@ -234,7 +231,6 @@ class DecisionTree:
         """Set outcomes in a node dependent on previous nodes"""
 
         def dispatch(outcome: float, conditions: dict, idx: int, args: dict) -> None:
-
             args = args.copy()
 
             if "tag_name" in self._tree_nodes[idx].keys():
@@ -350,7 +346,6 @@ class DecisionTree:
             return column
 
         def structure_colum() -> list:
-
             column: list = ["STRUCTURE", ""]
             for i_node, node in enumerate(self._tree_nodes):
                 type_: str = node["type"]
@@ -502,7 +497,6 @@ class DecisionTree:
         ):
             #
             def prepare_text():
-
                 type_ = self._tree_nodes[idx].get("type")
                 tag_branch = self._tree_nodes[idx].get("tag_branch")
                 tag_prob = self._tree_nodes[idx].get("tag_prob")
@@ -616,7 +610,6 @@ class DecisionTree:
                 max_deep is None or (max_deep is not None and deep <= max_deep)
             ):
                 for successor in successors:
-
                     # -------------------------------------------------------------------
                     # Mark optimal strategy
                     optimal_strategy = self._tree_nodes[successor].get(
@@ -707,7 +700,6 @@ class DecisionTree:
         # Builts kwargs for user function in terminal nodes
         #
         def dispatch(idx: int, args: dict, probs: dict, branches: dict) -> None:
-
             args = args.copy()
 
             if "tag_name" in self._tree_nodes[idx].keys():
@@ -745,7 +737,6 @@ class DecisionTree:
         #
 
         for node in self._tree_nodes:
-
             if node.get("type") == "TERMINAL":
                 payoff_fn_args = node.get("payoff_fn_args")
                 payoff_fn_probs = node.get("payoff_fn_probs")
@@ -860,7 +851,6 @@ class DecisionTree:
         # computed
         #
         def decision_node(idx: int) -> None:
-
             ## evaluate successors
             successors: list = self._tree_nodes[idx].get("successors")
             for i_successor, successor in enumerate(successors):
@@ -875,12 +865,10 @@ class DecisionTree:
             optimal_successor: int = None
 
             if forced_branch is None:
-
                 maximize: bool = self._tree_nodes[idx].get("maximize")
                 optimal_criterion: float = 0
 
                 for i_successor, successor in enumerate(successors):
-
                     expval = self._tree_nodes[successor].get("EV")
                     exputl = self._tree_nodes[successor].get("EU")
 
@@ -912,7 +900,6 @@ class DecisionTree:
             self._tree_nodes[idx]["optimal_successor"] = optimal_successor
 
         def chance_node(idx: int) -> None:
-
             ## evaluate successors
             successors: list = self._tree_nodes[idx].get("successors")
             for successor in successors:
@@ -1063,7 +1050,6 @@ class DecisionTree:
         fontsize = "8.0"
 
         def terminal(idx: int, main_dot, max_deep: int, deep: int):
-
             name = self._tree_nodes[idx].get("name")
             label = ""
             if "EV" in self._tree_nodes[idx].keys():
@@ -1097,13 +1083,11 @@ class DecisionTree:
             ## return main_dot
 
         def chance(idx: int, main_dot, max_deep: int, deep: int):
-
             #
             # It's the maximum deep
             #
             deep += 1
             if max_deep is not None and deep >= max_deep:
-
                 label = self._tree_nodes[idx].get("name")
                 if "EV" in self._tree_nodes[idx].keys():
                     expval = self._tree_nodes[idx].get("EV")
@@ -1166,6 +1150,7 @@ class DecisionTree:
                     str(idx) + tag_branch,
                     arrowsize=arrowsize,
                     penwidth=penwidth,
+                    color="red" if optimal_strategy is True else "black",
                 )
 
             main_dot.subgraph(dot)
@@ -1174,7 +1159,6 @@ class DecisionTree:
             # Draw successors
             #
             if max_deep is None or (max_deep is not None and deep < max_deep):
-
                 for successor in successors:
                     dispatch(
                         idx=successor, main_dot=main_dot, max_deep=max_deep, deep=deep
@@ -1193,12 +1177,12 @@ class DecisionTree:
                         str(successor),
                         arrowsize=arrowsize,
                         penwidth=penwidth,
+                        color="red" if optimal_strategy is True else "black",
                     )
 
             ## return main_dot
 
         def decision(idx: int, main_dot, max_deep: int, deep: int):
-
             name = self._tree_nodes[idx].get("name")
 
             label = name
@@ -1221,14 +1205,12 @@ class DecisionTree:
             )
 
             if max_deep is None or (max_deep is not None and deep < max_deep):
-
                 successors = self._tree_nodes[idx].get("successors")
 
                 #
                 # Draws the branch
                 #
                 for successor in successors:
-
                     tag_branch = self._tree_nodes[successor].get("tag_branch")
 
                     dot.node(
@@ -1253,6 +1235,7 @@ class DecisionTree:
                         str(idx) + tag_branch,
                         arrowsize=arrowsize,
                         penwidth=penwidth,
+                        color="red" if optimal_strategy is True else "black",
                     )
 
                 main_dot.subgraph(dot)
@@ -1261,7 +1244,6 @@ class DecisionTree:
                 # Draws successors
                 #
                 for successor in successors:
-
                     if "optimal_strategy" in self._tree_nodes[successor].keys():
                         optimal_strategy = self._tree_nodes[successor][
                             "optimal_strategy"
@@ -1292,10 +1274,10 @@ class DecisionTree:
                         str(successor),
                         arrowsize=arrowsize,
                         penwidth=penwidth,
+                        color="red" if optimal_strategy is True else "black",
                     )
 
         def dispatch(idx: int, main_dot, max_deep: int, deep: int):
-
             type_ = self._tree_nodes[idx].get("type")
 
             if type_ == "TERMINAL":
@@ -1320,7 +1302,6 @@ class DecisionTree:
 
 
 if __name__ == "__main__":
-
     import doctest
 
     doctest.testmod()
