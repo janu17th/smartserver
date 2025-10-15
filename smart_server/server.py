@@ -17,14 +17,18 @@ from smart_choice.decisiontree import DecisionTree
 from smart_choice.probabilistic_sensitivity import ProbabilisticSensitivity
 from smart_choice.risk_profile import RiskProfile
 
+
 class TreeRequest(BaseModel):
     json_data: dict
     payoff_fn_code: str
+    payoff_config: dict
+
 
 class SensitivityAnalysisRequest(BaseModel):
     json_data: dict
     payoff_fn_code: str
     varname: str
+
 
 class RiskProfileRequest(BaseModel):
     json_data: dict
@@ -32,6 +36,7 @@ class RiskProfileRequest(BaseModel):
     idx: int = 0
     cumulative: bool = False
     single: bool = True
+
 
 def json_to_datanodes(json_data, payoff_fn):
     nodes = DataNodes()
@@ -43,8 +48,7 @@ def json_to_datanodes(json_data, payoff_fn):
         if node_type == "decision":
             # 决策节点
             branches_tuple = [
-                (b["label"], float(b["value"]), b["next"])
-                for b in branches
+                (b["label"], float(b["value"]), b["next"]) for b in branches
             ]
             nodes.add_decision(name=name, branches=branches_tuple, maximize=True)
 
@@ -64,6 +68,8 @@ def json_to_datanodes(json_data, payoff_fn):
             raise ValueError(f"Unsupported node type: {node_type}")
 
     return nodes
+
+
 LINEFMTS = [
     "-k",
     "--k",
@@ -91,11 +97,11 @@ COLORS = [
     "gray",
     "olive",
     "cyan",
-    "magenta"
+    "magenta",
 ]
 
-def plot(self,filename):
 
+def plot(self, filename):
     if isinstance(self.expected_values_, dict):
         for fmt, tag_branch in zip(LINEFMTS, self.expected_values_.keys()):
             plt.gca().plot(
@@ -157,7 +163,11 @@ def plot_risk_profile(risk_profile_analyzer, filename):
             x_points += [x_points[-1]]
             y_points = [0] + df_["Cumulative Probability"].tolist()
             plt.gca().step(
-                x_points, y_points, LINEFMTS[i_key % len(LINEFMTS)], label=key, alpha=0.8
+                x_points,
+                y_points,
+                LINEFMTS[i_key % len(LINEFMTS)],
+                label=key,
+                alpha=0.8,
             )
 
         format_plot()
@@ -181,10 +191,10 @@ class SmartServer:
                                       If not provided, uses 'src/frontend/dist' relative to the package.
         """
         # Initialize MIME types
-        mimetypes.add_type('application/javascript', '.js')
-        mimetypes.add_type('application/javascript', '.mjs')
-        mimetypes.add_type('text/css', '.css')
-        mimetypes.add_type('text/html', '.html')
+        mimetypes.add_type("application/javascript", ".js")
+        mimetypes.add_type("application/javascript", ".mjs")
+        mimetypes.add_type("text/css", ".css")
+        mimetypes.add_type("text/html", ".html")
 
         self.app = FastAPI(title="Smart Server")
 
@@ -243,10 +253,17 @@ class SmartServer:
                 # 动态创建 payoff 函数
                 local_vars = {}
                 exec(request.payoff_fn_code, globals(), local_vars)
-                payoff_fn = local_vars.get('payoff_fn')
-
+                payoff_fn = local_vars.get("payoff_fn")
+                payoff_config = request.payoff_config
+                method = payoff_config.get("method", "ev")
+                risk_tol = payoff_config.get("risk_tolerance", 0.05)
+                utility_fn = payoff_config.get("utility_fn", None)
+                print(method, risk_tol, utility_fn)
                 if not payoff_fn:
-                    raise HTTPException(status_code=400, detail="payoff_fn function not found in the provided code")
+                    raise HTTPException(
+                        status_code=400,
+                        detail="payoff_fn function not found in the provided code",
+                    )
 
                 # 调用 json_to_datanodes 转换为 datanode
                 nodes = json_to_datanodes(request.json_data, payoff_fn)
@@ -254,7 +271,12 @@ class SmartServer:
                 # 创建决策树进行评估
                 tree = DecisionTree(nodes=nodes)
                 tree.evaluate()
-                tree.rollback()
+                if utility_fn != "None":
+                    tree.rollback(
+                        view=method, utility_fn=utility_fn, risk_tolerance=risk_tol
+                    )
+                else:
+                    tree.rollback(view=method)
 
                 # 生成 dot 文件
                 dot = tree.plot()
@@ -267,13 +289,16 @@ class SmartServer:
                 return {
                     "success": True,
                     "dot_content": dot_content,
-                    "message": "Decision tree generated successfully"
+                    "message": "Decision tree generated successfully",
                 }
 
             except Exception as e:
                 import traceback
+
                 traceback.print_exc()
-                raise HTTPException(status_code=500, detail=f"Error generating decision tree: {str(e)}")
+                raise HTTPException(
+                    status_code=500, detail=f"Error generating decision tree: {str(e)}"
+                )
 
         @self.app.post("/api/sensitivity-analysis")
         async def sensitivity_analysis(request: SensitivityAnalysisRequest):
@@ -282,10 +307,13 @@ class SmartServer:
                 # 动态创建 payoff 函数
                 local_vars = {}
                 exec(request.payoff_fn_code, globals(), local_vars)
-                payoff_fn = local_vars.get('payoff_fn')
+                payoff_fn = local_vars.get("payoff_fn")
 
                 if not payoff_fn:
-                    raise HTTPException(status_code=400, detail="payoff_fn function not found in the provided code")
+                    raise HTTPException(
+                        status_code=400,
+                        detail="payoff_fn function not found in the provided code",
+                    )
 
                 # 调用 json_to_datanodes 转换为 datanode
                 nodes = json_to_datanodes(request.json_data, payoff_fn)
@@ -306,7 +334,10 @@ class SmartServer:
                         break
 
                 if not target_node:
-                    raise HTTPException(status_code=400, detail=f"Variable '{request.varname}' not found in the decision tree")
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"Variable '{request.varname}' not found in the decision tree",
+                    )
 
                 # 根据节点类型执行相应的敏感性分析
                 if target_node["type"] == "chance":
@@ -314,23 +345,29 @@ class SmartServer:
                 elif target_node["type"] == "decision":
                     sensitivity_analyzer.probabilistic_sensitivity_decision()
                 else:
-                    raise HTTPException(status_code=400, detail=f"Cannot perform sensitivity analysis on node type '{target_node['type']}'")
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"Cannot perform sensitivity analysis on node type '{target_node['type']}'",
+                    )
 
                 # 生成图表文件名
                 import uuid
-                filename = str(uuid.uuid4())
-                plot(sensitivity_analyzer,filename=f"output/{filename}")
 
+                filename = str(uuid.uuid4())
+                plot(sensitivity_analyzer, filename=f"output/{filename}")
 
                 return {
                     "success": True,
                     "message": f"Sensitivity analysis completed for variable '{request.varname}'",
                     "node_type": target_node["type"],
-                    "file_url": f"http://localhost:8000/output/{filename}.png"
+                    "file_url": f"http://localhost:8000/output/{filename}.png",
                 }
 
             except Exception as e:
-                raise HTTPException(status_code=500, detail=f"Error performing sensitivity analysis: {str(e)}")
+                raise HTTPException(
+                    status_code=500,
+                    detail=f"Error performing sensitivity analysis: {str(e)}",
+                )
 
         @self.app.post("/api/risk-profile")
         async def risk_profile(request: RiskProfileRequest):
@@ -339,10 +376,13 @@ class SmartServer:
                 # 动态创建 payoff 函数
                 local_vars = {}
                 exec(request.payoff_fn_code, globals(), local_vars)
-                payoff_fn = local_vars.get('payoff_fn')
+                payoff_fn = local_vars.get("payoff_fn")
 
                 if not payoff_fn:
-                    raise HTTPException(status_code=400, detail="payoff_fn function not found in the provided code")
+                    raise HTTPException(
+                        status_code=400,
+                        detail="payoff_fn function not found in the provided code",
+                    )
 
                 # 调用 json_to_datanodes 转换为 datanode
                 nodes = json_to_datanodes(request.json_data, payoff_fn)
@@ -363,19 +403,23 @@ class SmartServer:
 
                 # 生成图表文件名
                 import uuid
+
                 filename = str(uuid.uuid4())
                 plot_risk_profile(risk_profile_analyzer, filename=f"output/{filename}")
 
                 return {
                     "success": True,
                     "message": f"Risk profile generated for index {request.idx}",
-                    "file_url": f"http://localhost:8000/output/{filename}.png"
+                    "file_url": f"http://localhost:8000/output/{filename}.png",
                 }
 
             except Exception as e:
                 import traceback
+
                 traceback.print_exc()
-                raise HTTPException(status_code=500, detail=f"Error generating risk profile: {str(e)}")
+                raise HTTPException(
+                    status_code=500, detail=f"Error generating risk profile: {str(e)}"
+                )
 
         @self.app.get("/proxy/{path:path}")
         async def proxy_request(path: str):
@@ -387,7 +431,7 @@ class SmartServer:
                 return StreamingResponse(
                     content=response.iter_bytes(),
                     status_code=response.status_code,
-                    headers=dict(response.headers)
+                    headers=dict(response.headers),
                 )
             except Exception as e:
                 raise HTTPException(status_code=500, detail=str(e))
@@ -404,6 +448,7 @@ class SmartServer:
 
         # Setup static file handling
         if self.static_dir and self.static_dir.exists():
+
             async def custom_file_response(path: str):
                 """Handle static file responses with proper MIME types"""
                 file_path = self.static_dir / path
@@ -412,14 +457,17 @@ class SmartServer:
                     if not file_path.exists():
                         raise HTTPException(
                             status_code=404,
-                            detail=f"File not found and no index.html in {self.static_dir}"
+                            detail=f"File not found and no index.html in {self.static_dir}",
                         )
 
-                content_type = mimetypes.guess_type(str(file_path))[0] or 'application/octet-stream'
+                content_type = (
+                    mimetypes.guess_type(str(file_path))[0]
+                    or "application/octet-stream"
+                )
                 return FileResponse(
                     path=str(file_path),
                     media_type=content_type,
-                    headers={"Content-Type": content_type}
+                    headers={"Content-Type": content_type},
                 )
 
             @self.app.get("/{full_path:path}")
@@ -435,15 +483,17 @@ class SmartServer:
                 return {
                     "message": "Smart Server is running",
                     "static_dir": str(self.static_dir),
-                    "static_dir_exists": self.static_dir.exists() if self.static_dir else False,
+                    "static_dir_exists": self.static_dir.exists()
+                    if self.static_dir
+                    else False,
                     "api_endpoints": [
                         "/api/health",
                         "/api/generate-tree",
                         "/api/sensitivity-analysis",
                         "/api/risk-profile",
                         "/api/data",
-                        "/proxy/{path}"
-                    ]
+                        "/proxy/{path}",
+                    ],
                 }
 
     def run(self, host: str = "0.0.0.0", port: int = 8000, **kwargs):
@@ -457,10 +507,12 @@ class SmartServer:
         """
         print(f"Starting Smart Server...")
         print(f"Static files directory: {self.static_dir}")
-        print(f"Static files available: {self.static_dir.exists() if self.static_dir else False}")
+        print(
+            f"Static files available: {self.static_dir.exists() if self.static_dir else False}"
+        )
         print(f"API endpoints available at: http://{host}:{port}/api/")
 
-        if kwargs.get('reload', False):
+        if kwargs.get("reload", False):
             print("Running in reload mode - automatic reloading enabled")
 
         uvicorn.run(self.app, host=host, port=port, **kwargs)
@@ -478,13 +530,16 @@ class SmartServer:
         """Cleanup resources"""
         await self.http_client.aclose()
 
+
 # Example usage and entry point
 def main():
     # mkdir output
     import os
+
     os.makedirs("./output", exist_ok=True)
     server = SmartServer()
     server.run(reload=False)
+
 
 if __name__ == "__main__":
     main()

@@ -1,6 +1,7 @@
 {
   "home": {
     "title": "Decision Tree Visualization Tool",
+    "preview": "preview",
     "nodeManagement": "Node Management",
     "createNode": "Create Node",
     "createdNodes": "Created Nodes",

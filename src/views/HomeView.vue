@@ -11,7 +11,7 @@
                             class="language-selector"
                         >
                             <el-option label="English" value="en" />
-                            <el-option label="中文" value="zh" />
+                            <!-- <el-option label="中文" value="zh" /> -->
                         </el-select>
                     </div>
                 </div>
@@ -127,36 +127,6 @@
                             >
                                 <div class="control-section">
                                     <h5 class="section-title">
-                                        {{ $t("home.visualization") }}
-                                    </h5>
-                                    <div class="button-group">
-                                        <el-button
-                                            type="success"
-                                            size="small"
-                                            @click="visualizeTree"
-                                            :disabled="nodes.length === 0"
-                                        >
-                                            <el-icon>
-                                                <View />
-                                            </el-icon>
-                                            {{
-                                                $t("home.generateVisualization")
-                                            }}
-                                        </el-button>
-                                        <el-button
-                                            size="small"
-                                            @click="clearVisualization"
-                                        >
-                                            <el-icon>
-                                                <Delete />
-                                            </el-icon>
-                                            {{ $t("home.clearVisualization") }}
-                                        </el-button>
-                                    </div>
-                                </div>
-
-                                <div class="control-section">
-                                    <h5 class="section-title">
                                         {{ $t("home.dataManagement") }}
                                     </h5>
                                     <div class="button-group">
@@ -169,6 +139,16 @@
                                                 <Document />
                                             </el-icon>
                                             {{ $t("home.loadExample") }}
+                                        </el-button>
+                                        <el-button
+                                            type="info"
+                                            size="small"
+                                            @click="loadExample2"
+                                        >
+                                            <el-icon>
+                                                <Document />
+                                            </el-icon>
+                                            Example 2
                                         </el-button>
                                         <el-button
                                             type="warning"
@@ -249,42 +229,8 @@
                             <!-- Payoff函数配置 -->
                             <div class="payoff-config" style="margin-top: 20px">
                                 <h4 class="section-title">
-                                    {{ $t("home.payoffFunctionConfig") }}
+                                    Terminal Node Calculation Function
                                 </h4>
-
-                                <!-- 收益函数类型选择 -->
-                                <div
-                                    class="function-type-selector"
-                                    style="margin-bottom: 15px"
-                                >
-                                    <el-select
-                                        v-model="selectedPayoffFunctionType"
-                                        :placeholder="
-                                            $t('home.selectPayoffFunctionType')
-                                        "
-                                        @change="onPayoffFunctionTypeChange"
-                                        style="width: 100%"
-                                    >
-                                        <el-option
-                                            :label="$t('home.expectedValue')"
-                                            value="ev"
-                                        />
-                                        <el-option
-                                            :label="$t('home.utility')"
-                                            value="utility"
-                                        />
-                                        <el-option
-                                            :label="
-                                                $t('home.certaintyEquivalent')
-                                            "
-                                            value="certainty"
-                                        />
-                                        <el-option
-                                            :label="$t('home.custom')"
-                                            value="custom"
-                                        />
-                                    </el-select>
-                                </div>
 
                                 <div class="code-editor-container">
                                     <el-input
@@ -318,6 +264,89 @@
                                         </el-icon>
                                         {{ $t("home.resetToDefault") }}
                                     </el-button>
+                                </div>
+                            </div>
+
+                            <!-- 收益函数配置模块 -->
+                            <div class="payoff-config" style="margin-top: 20px">
+                                <h4 class="section-title">
+                                    Payoff Function Configuration
+                                </h4>
+
+                                <!-- 方法选择 -->
+                                <div style="margin-bottom: 15px">
+                                    <label
+                                        style="
+                                            display: block;
+                                            margin-bottom: 5px;
+                                            font-weight: 500;
+                                        "
+                                        >Method:</label
+                                    >
+                                    <el-select
+                                        v-model="payoffConfig.method"
+                                        style="width: 100%"
+                                    >
+                                        <el-option
+                                            label="Expected Value (EV)"
+                                            value="ev"
+                                        />
+                                        <el-option
+                                            label="Certainty Equivalent (CE)"
+                                            value="ce"
+                                        />
+                                        <el-option
+                                            label="Expected Utility (EU)"
+                                            value="eu"
+                                        />
+                                    </el-select>
+                                </div>
+
+                                <!-- 效用函数选择 -->
+                                <div style="margin-bottom: 15px">
+                                    <label
+                                        style="
+                                            display: block;
+                                            margin-bottom: 5px;
+                                            font-weight: 500;
+                                        "
+                                        >Utility Function:</label
+                                    >
+                                    <el-select
+                                        v-model="payoffConfig.utility_fn"
+                                        style="width: 100%"
+                                    >
+                                        <el-option
+                                            label="None (Expected Utility)"
+                                            value="None"
+                                        />
+                                        <el-option
+                                            label="Exponential Utility Function"
+                                            value="exp"
+                                        />
+                                        <el-option
+                                            label="Logarithmic Utility Function"
+                                            value="log"
+                                        />
+                                    </el-select>
+                                </div>
+
+                                <!-- 风险容忍度 -->
+                                <div style="margin-bottom: 15px">
+                                    <label
+                                        style="
+                                            display: block;
+                                            margin-bottom: 5px;
+                                            font-weight: 500;
+                                        "
+                                        >Risk Tolerance:</label
+                                    >
+                                    <el-input-number
+                                        v-model="payoffConfig.risk_tolerance"
+                                        :step="0.1"
+                                        :precision="2"
+                                        style="width: 100%"
+                                    />
                                 </div>
                             </div>
                         </el-card>
@@ -364,6 +393,18 @@
                                                 zoomEnabled
                                                     ? $t("home.disableZoom")
                                                     : $t("home.enableZoom")
+                                            }}
+                                        </el-button>
+                                        <el-button
+                                            size="small"
+                                            @click="showPreviewDialog = true"
+                                            :disabled="nodes.length === 0"
+                                        >
+                                            <el-icon>
+                                                <View />
+                                            </el-icon>
+                                            {{
+                                                $t("home.preview") || "Preview"
                                             }}
                                         </el-button>
                                     </div>
@@ -857,11 +898,16 @@
             width="700px"
             @close="clearSensitivityResults"
         >
-            <el-form :model="sensitivityAnalysisForm" label-width="120px">
+            <el-form
+                :model="sensitivityAnalysisForm"
+                label-width="120px"
+                @submit.prevent
+            >
                 <el-form-item :label="$t('home.variableName')" required>
                     <el-input
                         v-model="sensitivityAnalysisForm.varname"
                         :placeholder="$t('home.variableNamePlaceholder')"
+                        @keydown.enter.prevent="performSensitivityAnalysis"
                     />
                 </el-form-item>
             </el-form>
@@ -1041,12 +1087,34 @@
                 </span>
             </template>
         </el-dialog>
+
+        <el-dialog
+            v-model="showPreviewDialog"
+            :title="$t('home.preview') || 'Preview'"
+            width="80vw"
+            :before-close="
+                () => {
+                    showPreviewDialog = false;
+                }
+            "
+            @open="onPreviewOpen"
+        >
+            <div style="height: 80vh; width: 100%">
+                <div id="preview-graph" style="width: 100%; height: 100%"></div>
+            </div>
+            <template #footer>
+                <el-button size="small" @click="showPreviewDialog = false">{{
+                    $t("home.close") || "Close"
+                }}</el-button>
+            </template>
+        </el-dialog>
     </div>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted } from "vue";
 import * as echarts from "echarts";
+import * as d3 from "d3";
 import { ElMessage, ElMessageBox } from "element-plus";
 import axios from "axios";
 import { useI18n } from "vue-i18n";
@@ -1129,11 +1197,291 @@ const sensitivityAnalysisResult = ref(null);
 
 // Risk Profile相关
 const showRiskProfileDialog = ref(false);
+
+// 预览弹窗控制
+const showPreviewDialog = ref(false);
+
+// 将当前 nodes 格式转换为边列表（兼容当前 nodes 的结构：branch.target / branch.name）
+function convertDecisionTreeData(decisionTreeData) {
+    const edgeList = [];
+    decisionTreeData.forEach((node) => {
+        if (node.branches && node.branches.length > 0) {
+            const sourceNode = node.name;
+            node.branches.forEach((branch) => {
+                const targetNode = branch.next || branch.target || null;
+                const label =
+                    branch.label !== undefined ? branch.label : branch.name;
+                let edgeLabel = `${label}: (value: ${branch.value}`;
+                if (
+                    branch.probability !== undefined &&
+                    branch.probability !== null
+                ) {
+                    edgeLabel += `, p: ${branch.probability}`;
+                }
+                edgeLabel += ")";
+                if (targetNode) {
+                    edgeList.push({
+                        src: sourceNode,
+                        dst: targetNode,
+                        edge: edgeLabel,
+                    });
+                }
+            });
+        }
+    });
+    return edgeList;
+}
+
+// ==================================================================
+// 2. 修正后的通用渲染函数
+// ==================================================================
+/**
+ * 渲染带边标签的树状图
+ * @param {Array<Object>} data - 边列表数据，格式为 [{"src": "...", "dst": "...", "edge": "..."}]
+ * @param {string} containerId - 用于承载SVG图表的DIV容器的ID
+ */
+function renderTreeWithLabels(data, containerId) {
+    // === 修正后的 buildHierarchy 函数 ===
+    function buildHierarchy(edgeListData) {
+        const nodeMap = new Map(); // 存储所有节点对象
+        const parentChildLinks = new Map(); // 存储父子节点之间的具体链接数据
+
+        // 确保所有节点都被创建
+        edgeListData.forEach((item) => {
+            if (!nodeMap.has(item.src))
+                nodeMap.set(item.src, {
+                    name: item.src,
+                    children: [],
+                });
+            if (!nodeMap.has(item.dst))
+                nodeMap.set(item.dst, {
+                    name: item.dst,
+                    children: [],
+                });
+        });
+
+        // 构建层次结构并存储链接数据
+        edgeListData.forEach((item) => {
+            const srcNode = nodeMap.get(item.src);
+            const dstNode = nodeMap.get(item.dst);
+
+            // 在父节点的children数组中，不仅仅是子节点本身，还要包含这条边的数据
+            // 这允许 D3 的 hierarchy 和 tree layout 在遍历时携带这些信息
+            srcNode.children.push({
+                name: dstNode.name, // 子节点的名字
+                children: dstNode.children, // 子节点的后代
+                linkData: {
+                    // 存储这条边的详细信息，包括标签
+                    src: item.src,
+                    dst: item.dst,
+                    edgeLabel: item.edge, // 修正后的边标签
+                },
+            });
+        });
+
+        // 找到根节点
+        const destinations = new Set(edgeListData.map((d) => d.dst));
+        const roots = Array.from(nodeMap.values()).filter(
+            (node) => !destinations.has(node.name),
+        );
+        return roots[0] || null; // 假设是单根树
+    }
+    // === buildHierarchy 函数结束 ===
+
+    const container = d3.select(`#${containerId}`);
+    if (container.empty()) {
+        console.error(`错误：找不到ID为 "${containerId}" 的容器。`);
+        return;
+    }
+    if (!data || data.length === 0) {
+        container.html("<p>无数据显示。</p>");
+        return;
+    }
+
+    const hierarchicalData = buildHierarchy(data);
+    if (!hierarchicalData) {
+        console.error("错误：无法从数据中构建树结构，请检查是否存在根节点。");
+        container.html("<p>数据格式错误，无法生成树状图。</p>");
+        return;
+    }
+
+    container.html(""); // 清空容器
+    const { width, height } = container.node().getBoundingClientRect();
+    const margin = { top: 40, right: 120, bottom: 40, left: 120 };
+
+    const treeLayout = d3
+        .tree()
+        .size([
+            height - margin.top - margin.bottom,
+            width - margin.left - margin.right,
+        ]);
+
+    // 重要：在这里，d3.hierarchy 会根据我们修改后的结构正确识别 children
+    const root = d3.hierarchy(hierarchicalData, (d) => d.children); // 显式指定 children 访问器
+    treeLayout(root);
+
+    const svg = container
+        .append("svg")
+        .attr("width", width)
+        .attr("height", height)
+        .attr("viewBox", [0, 0, width, height])
+        .style("user-select", "none")
+        .style("background", "transparent");
+
+    // defs: drop shadow for nodes
+    const defs = svg.append("defs");
+    defs.append("filter")
+        .attr("id", "dt-drop-shadow")
+        .attr("height", "130%")
+        .append("feDropShadow")
+        .attr("dx", 0)
+        .attr("dy", 2)
+        .attr("stdDeviation", 3)
+        .attr("flood-color", "#2b6fc3")
+        .attr("flood-opacity", 0.12);
+
+    const g = svg.append("g");
+
+    const linkGenerator = d3
+        .linkHorizontal()
+        .x((d) => d.y)
+        .y((d) => d.x);
+
+    // links with nicer color and rounded caps
+    g.append("g")
+        .attr("class", "links")
+        .selectAll("path")
+        .data(root.links())
+        .join("path")
+        .attr("class", "link")
+        .attr("d", linkGenerator)
+        .attr("fill", "none")
+        .attr("stroke", "#6EA8FE")
+        .attr("stroke-width", 2)
+        .attr("stroke-linecap", "round")
+        .attr("opacity", 0.95);
+
+    // nodes
+    const node = g
+        .append("g")
+        .attr("class", "nodes")
+        .selectAll("g")
+        .data(root.descendants())
+        .join("g")
+        .attr("class", "node")
+        .attr("transform", (d) => `translate(${d.y},${d.x})`);
+
+    // styled circles: white fill, colored stroke, subtle shadow
+    node.append("circle")
+        .attr("r", 10)
+        .attr("fill", "#ffffff")
+        .attr("stroke", "#2B7AE4")
+        .attr("stroke-width", 2)
+        .attr("filter", "url(#dt-drop-shadow)");
+
+    // node labels: darker, slightly larger, bold
+    node.append("text")
+        .text((d) => d.data.name)
+        .attr("dy", "0.31em")
+        .attr("x", (d) => (d.children ? -18 : 18))
+        .attr("text-anchor", (d) => (d.children ? "end" : "start"))
+        .attr("fill", "#16324F")
+        .style("font-weight", 600)
+        .style("font-size", "12px");
+
+    // === 更美观的边标签（带浅色背景） ===
+    const edgeGroups = g
+        .append("g")
+        .attr("class", "edge-labels")
+        .selectAll("g")
+        .data(root.links())
+        .join("g")
+        .attr(
+            "transform",
+            (d) =>
+                `translate(${(d.source.y + d.target.y) / 2},${(d.source.x + d.target.x) / 2})`,
+        );
+
+    // approximate label width using text length (simple but effective)
+    edgeGroups
+        .append("rect")
+        .attr("x", (d) => {
+            const txt = d.target.data.linkData
+                ? d.target.data.linkData.edgeLabel
+                : "";
+            const w = Math.max(40, txt.length * 7);
+            return -w / 2;
+        })
+        .attr("y", -14)
+        .attr("rx", 6)
+        .attr("ry", 6)
+        .attr("width", (d) => {
+            const txt = d.target.data.linkData
+                ? d.target.data.linkData.edgeLabel
+                : "";
+            return Math.max(40, txt.length * 7);
+        })
+        .attr("height", 22)
+        .attr("fill", "#f0f6ff")
+        .attr("stroke", "#d6e9ff")
+        .attr("opacity", 0.95);
+
+    edgeGroups
+        .append("text")
+        .attr("class", "edge-label")
+        .attr("x", 0)
+        .attr("y", 0)
+        .attr("dy", "-1px")
+        .attr("text-anchor", "middle")
+        .text((d) =>
+            d.target.data.linkData ? d.target.data.linkData.edgeLabel : "",
+        )
+        .attr("fill", "#2C5366")
+        .style("font-size", "11px")
+        .style("font-weight", 500);
+
+    // === 边标签结束 ===
+
+    const zoom = d3
+        .zoom()
+        .scaleExtent([0.2, 5])
+        .on("zoom", (event) => g.attr("transform", event.transform));
+    const initialTransform = d3.zoomIdentity.translate(margin.left, margin.top);
+    svg.call(zoom).call(zoom.transform, initialTransform);
+    g.attr("transform", initialTransform.toString());
+}
+
+// 当 Preview 弹窗打开时调用：把当前 nodes 转成决策树数据并渲染
+function onPreviewOpen() {
+    const decisionTreeData = nodes.value.map((node) => ({
+        name: node.name,
+        branches: (node.branches || []).map((b) => ({
+            label: b.name,
+            next: b.target,
+            value: b.value,
+            probability: b.probability,
+        })),
+    }));
+
+    const edges = convertDecisionTreeData(decisionTreeData);
+
+    const containerEl = document.getElementById("preview-graph");
+    if (containerEl) containerEl.innerHTML = "";
+
+    renderTreeWithLabels(edges, "preview-graph");
+}
 const riskProfileLoading = ref(false);
 const riskProfileResult = ref(null);
 
 // 收益函数类型选择
-const selectedPayoffFunctionType = ref("ev");
+const selectedPayoffFunctionType = ref("default");
+
+// 收益函数配置
+const payoffConfig = reactive({
+    method: "ev", // ev, ce, eu
+    utility_fn: "None", // None, exp, log
+    risk_tolerance: 0.1,
+});
 
 // 敏感性分析表单数据
 const sensitivityAnalysisForm = reactive({
@@ -1684,6 +2032,84 @@ const loadExample = () => {
     ElMessage.success(t("home.exampleDataLoadedSuccessfully"));
 };
 
+const loadExample2 = () => {
+    nodes.value = [
+        {
+            name: "start",
+            type: "decision",
+            branches: [
+                {
+                    name: "yes",
+                    target: "market",
+                    value: "-4000",
+                },
+                {
+                    name: "no",
+                    target: "DEFAULT_END",
+                    value: "0",
+                },
+            ],
+        },
+        {
+            name: "market",
+            type: "chance",
+            branches: [
+                {
+                    name: "yes",
+                    target: "sale",
+                    value: "-2000",
+                    probability: "0.8",
+                },
+                {
+                    name: "no",
+                    target: "DEFAULT_END",
+                    value: "0",
+                    probability: "0.2",
+                },
+            ],
+        },
+        {
+            name: "sale",
+            type: "chance",
+            branches: [
+                {
+                    name: "great",
+                    target: "DEFAULT_END",
+                    value: "10800",
+                    probability: "0.45",
+                },
+                {
+                    name: "fair",
+                    target: "DEFAULT_END",
+                    value: "5400",
+                    probability: "0.35",
+                },
+                {
+                    name: "awful",
+                    target: "DEFAULT_END",
+                    value: "1620",
+                    probability: "0.2",
+                },
+            ],
+        },
+    ];
+
+    // 设置自定义收益函数
+    payoffFunction.value = `def payoff_fn(values, probabilities, branches):
+    value_keys = values.keys()
+    prob_keys = probabilities.keys()
+    not_in_prob_keys = [key for key in value_keys if key not in prob_keys]
+    outcome = sum([ values[key] for key in not_in_prob_keys ])
+    for key in prob_keys:
+        outcome += values[key] #* probabilities[key]
+    return outcome`;
+
+    // 确保默认结束节点存在
+    ensureDefaultEndNode();
+
+    ElMessage.success("示例二数据加载成功");
+};
+
 // 导出数据
 const exportData = () => {
     if (nodes.value.length === 0) {
@@ -1909,6 +2335,11 @@ const generateTree = async () => {
                 }),
             },
             payoff_fn_code: payoffFunction.value,
+            payoff_config: {
+                method: payoffConfig.method,
+                utility_fn: payoffConfig.utility_fn,
+                risk_tolerance: payoffConfig.risk_tolerance,
+            },
         };
 
         ElMessage.info(t("home.generatingDecisionTree"));
@@ -2065,63 +2496,26 @@ const defaultPayoffFunction = `def payoff_fn(values, probabilities, branches):
     value_keys = values.keys()
     prob_keys = probabilities.keys()
     not_in_prob_keys = [key for key in value_keys if key not in prob_keys]
-    outcome = 0 #sum([ values[key] for key in not_in_prob_keys ])
+    outcome = sum([ values[key] for key in not_in_prob_keys ])
     for key in prob_keys:
-        outcome += values[key] * probabilities[key]
+        outcome += values[key] #* probabilities[key]
     return outcome`;
 
-// 不同的收益函数模板
+// 默认的收益函数模板
 const payoffFunctionTemplates = {
-    ev: `def payoff_fn(values, probabilities, branches):
+    default: `def payoff_fn(values, probabilities, branches):
     value_keys = values.keys()
     prob_keys = probabilities.keys()
     not_in_prob_keys = [key for key in value_keys if key not in prob_keys]
-    outcome = 0 #sum([ values[key] for key in not_in_prob_keys ])
+    outcome = sum([ values[key] for key in not_in_prob_keys ])
     for key in prob_keys:
-        outcome += values[key] * probabilities[key]
-    return outcome`,
-
-    utility: `def payoff_fn(values, probabilities, branches):
-    import math
-    R = 1000
-    value_keys = values.keys()
-    prob_keys = probabilities.keys()
-    not_in_prob_keys = [key for key in value_keys if key not in prob_keys]
-    outcome = 0#sum([ values[key] for key in not_in_prob_keys ])
-    for key in prob_keys:
-        outcome += 1 - math.exp( - values[key] * probabilities[key]  / R )
-    return outcome`,
-
-    certainty: `def payoff_fn(values, probabilities, branches):
-    import math
-    R = 1000
-    value_keys = values.keys()
-    prob_keys = probabilities.keys()
-    not_in_prob_keys = [key for key in value_keys if key not in prob_keys]
-    outcome =0 # sum([ values[key] for key in not_in_prob_keys ])
-    for key in prob_keys:
-        ux = 1 - math.exp( - values[key] * probabilities[key]  / R )
-        ce = -1 * R * math.log(1-ux)
-        outcome += ce * probabilities[key]
-    return outcome`,
-
-    custom: `# 在这里输入你的自定义收益函数
-def payoff_fn(values, probabilities, branches):
-    # 示例：简单的期望值计算
-    value_keys = values.keys()
-    prob_keys = probabilities.keys()
-    not_in_prob_keys = [key for key in value_keys if key not in prob_keys]
-    outcome =  0#sum([ values[key] for key in not_in_prob_keys ])
-    for key in prob_keys:
-        outcome += values[key] * probabilities[key]
+        outcome += values[key] #* probabilities[key]
     return outcome`,
 };
 
 // 收益函数类型改变处理
 const onPayoffFunctionTypeChange = (type) => {
-    if (type !== "custom") {
-        payoffFunction.value = payoffFunctionTemplates[type];
-    }
+    payoffFunction.value = payoffFunctionTemplates[type];
 };
 
 // 保存payoff函数
@@ -2146,8 +2540,7 @@ const savePayoffFunction = () => {
 
 // 重置为默认函数
 const resetPayoffFunction = () => {
-    payoffFunction.value =
-        payoffFunctionTemplates[selectedPayoffFunctionType.value];
+    payoffFunction.value = payoffFunctionTemplates.default;
     ElMessage.success(t("home.resetToDefaultFunction"));
 };
 
@@ -2462,8 +2855,7 @@ const clearRiskProfileResults = () => {
 onMounted(() => {
     initNewNode();
     // 设置默认的payoff函数
-    payoffFunction.value =
-        payoffFunctionTemplates[selectedPayoffFunctionType.value];
+    payoffFunction.value = payoffFunctionTemplates.default;
 });
 </script>
 
@@ -2571,6 +2963,21 @@ onMounted(() => {
 
 .visualization-controls .el-button {
     margin-right: 10px;
+}
+
+/* Preview graph styles for D3 rendering */
+.edge-label {
+    font-size: 11px;
+    fill: #2c5366;
+    pointer-events: none;
+    font-weight: 500;
+}
+.link {
+    fill: none;
+    stroke: #6ea8fe;
+    stroke-width: 2px;
+    stroke-linecap: round;
+    opacity: 0.95;
 }
 
 .payoff-config h4 {
