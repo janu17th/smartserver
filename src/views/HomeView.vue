@@ -5,11 +5,7 @@
                 <div class="header-content">
                     <h1 class="main-title">{{ $t("home.title") }}</h1>
                     <div class="header-controls">
-                        <el-select
-                            v-model="$i18n.locale"
-                            size="small"
-                            class="language-selector"
-                        >
+                        <el-select v-model="$i18n.locale" size="small" class="language-selector">
                             <el-option label="English" value="en" />
                             <!-- <el-option label="中文" value="zh" /> -->
                         </el-select>
@@ -26,12 +22,8 @@
                                 <div class="card-header">
                                     <span class="card-title">{{
                                         $t("home.nodeManagement")
-                                    }}</span>
-                                    <el-button
-                                        type="primary"
-                                        size="small"
-                                        @click="showCreateNodeDialog = true"
-                                    >
+                                        }}</span>
+                                    <el-button type="primary" size="small" @click="showCreateNodeDialog = true">
                                         <el-icon>
                                             <Plus />
                                         </el-icon>
@@ -45,71 +37,44 @@
                                 <h3 class="section-title">
                                     {{ $t("home.createdNodes") }}
                                 </h3>
-                                <el-table
-                                    :data="nodes"
-                                    style="width: 100%"
-                                    :header-cell-style="{
-                                        background: '#f5f7fa',
-                                        color: '#606266',
-                                    }"
-                                    stripe
-                                    size="small"
-                                >
-                                    <el-table-column
-                                        prop="name"
-                                        :label="$t('home.nodeName')"
-                                    />
-                                    <el-table-column
-                                        prop="type"
-                                        :label="$t('home.type')"
-                                        width="120"
-                                    >
+                                <el-table :data="nodes" style="width: 100%" :header-cell-style="{
+                                    background: '#f5f7fa',
+                                    color: '#606266',
+                                }" stripe size="small">
+                                    <el-table-column prop="name" :label="$t('home.nodeName')" />
+                                    <el-table-column prop="type" :label="$t('home.type')" width="120">
                                         <template #default="scope">
-                                            <el-tag
-                                                :type="
-                                                    isDefaultEndNode(
-                                                        scope.row.name,
-                                                    )
-                                                        ? 'info'
-                                                        : getNodeTypeColor(
-                                                              scope.row.type,
-                                                          )
-                                                "
-                                                size="small"
-                                            >
+                                            <el-tag :type="isDefaultEndNode(
+                                                scope.row.name,
+                                            )
+                                                ? 'info'
+                                                : getNodeTypeColor(
+                                                    scope.row.type,
+                                                )
+                                                " size="small">
                                                 {{
                                                     isDefaultEndNode(
                                                         scope.row.name,
                                                     )
                                                         ? $t(
-                                                              "home.defaultEndNode",
-                                                          )
+                                                            "home.defaultEndNode",
+                                                        )
                                                         : getNodeTypeName(
-                                                              scope.row.type,
-                                                          )
+                                                            scope.row.type,
+                                                        )
                                                 }}
                                             </el-tag>
                                         </template>
                                     </el-table-column>
-                                    <el-table-column
-                                        :label="$t('home.actions')"
-                                        width="150"
-                                    >
+                                    <el-table-column :label="$t('home.actions')" width="150">
                                         <template #default="scope">
-                                            <el-button
-                                                size="small"
-                                                @click="editNode(scope.row)"
-                                            >
+                                            <el-button size="small" @click="editNode(scope.row)">
                                                 <el-icon>
                                                     <Edit />
                                                 </el-icon>
                                                 {{ $t("home.edit") }}
                                             </el-button>
-                                            <el-button
-                                                size="small"
-                                                type="danger"
-                                                @click="deleteNode(scope.row)"
-                                            >
+                                            <el-button size="small" type="danger" @click="deleteNode(scope.row)">
                                                 <el-icon>
                                                     <Delete />
                                                 </el-icon>
@@ -121,51 +86,32 @@
                             </div>
 
                             <!-- 可视化控制 -->
-                            <div
-                                class="visualization-controls"
-                                style="margin-top: 20px"
-                            >
+                            <div class="visualization-controls" style="margin-top: 20px">
                                 <div class="control-section">
                                     <h5 class="section-title">
                                         {{ $t("home.dataManagement") }}
                                     </h5>
                                     <div class="button-group">
-                                        <el-button
-                                            type="info"
-                                            size="small"
-                                            @click="loadExample"
-                                        >
+                                        <el-button type="info" size="small" @click="loadExample">
                                             <el-icon>
                                                 <Document />
                                             </el-icon>
                                             {{ $t("home.loadExample") }}
                                         </el-button>
-                                        <el-button
-                                            type="info"
-                                            size="small"
-                                            @click="loadExample2"
-                                        >
+                                        <el-button type="info" size="small" @click="loadExample2">
                                             <el-icon>
                                                 <Document />
                                             </el-icon>
                                             Example 2
                                         </el-button>
-                                        <el-button
-                                            type="warning"
-                                            size="small"
-                                            @click="exportData"
-                                            :disabled="nodes.length === 0"
-                                        >
+                                        <el-button type="warning" size="small" @click="exportData"
+                                            :disabled="nodes.length === 0">
                                             <el-icon>
                                                 <Download />
                                             </el-icon>
                                             {{ $t("home.exportData") }}
                                         </el-button>
-                                        <el-button
-                                            type="primary"
-                                            size="small"
-                                            @click="importData"
-                                        >
+                                        <el-button type="primary" size="small" @click="importData">
                                             <el-icon>
                                                 <Upload />
                                             </el-icon>
@@ -179,12 +125,8 @@
                                         {{ $t("home.analysis") }}
                                     </h5>
                                     <div class="button-group">
-                                        <el-button
-                                            type="danger"
-                                            size="small"
-                                            @click="generateTree"
-                                            :disabled="nodes.length === 0"
-                                        >
+                                        <el-button type="danger" size="small" @click="generateTree"
+                                            :disabled="nodes.length === 0">
                                             <el-icon>
                                                 <Share />
                                             </el-icon>
@@ -192,14 +134,9 @@
                                                 $t("home.generateDecisionTree")
                                             }}
                                         </el-button>
-                                        <el-button
-                                            type="success"
-                                            size="small"
-                                            @click="
-                                                showSensitivityAnalysisDialog = true
-                                            "
-                                            :disabled="nodes.length === 0"
-                                        >
+                                        <el-button type="success" size="small" @click="
+                                            showSensitivityAnalysisDialog = true
+                                            " :disabled="nodes.length === 0">
                                             <el-icon>
                                                 <TrendCharts />
                                             </el-icon>
@@ -209,14 +146,9 @@
                                                 )
                                             }}
                                         </el-button>
-                                        <el-button
-                                            type="info"
-                                            size="small"
-                                            @click="
-                                                showRiskProfileDialog = true
-                                            "
-                                            :disabled="nodes.length === 0"
-                                        >
+                                        <el-button type="info" size="small" @click="
+                                            showRiskProfileDialog = true
+                                            " :disabled="nodes.length === 0">
                                             <el-icon>
                                                 <DataAnalysis />
                                             </el-icon>
@@ -233,32 +165,19 @@
                                 </h4>
 
                                 <div class="code-editor-container">
-                                    <el-input
-                                        v-model="payoffFunction"
-                                        type="textarea"
-                                        :rows="12"
-                                        class="code-editor"
-                                        :placeholder="
-                                            $t('home.enterPayoffFunction')
-                                        "
-                                    />
+                                    <el-input v-model="payoffFunction" type="textarea" :rows="12" class="code-editor"
+                                        :placeholder="$t('home.enterPayoffFunction')
+                                            " />
                                 </div>
 
                                 <div class="function-actions">
-                                    <el-button
-                                        type="success"
-                                        size="small"
-                                        @click="savePayoffFunction"
-                                    >
+                                    <el-button type="success" size="small" @click="savePayoffFunction">
                                         <el-icon>
                                             <Check />
                                         </el-icon>
                                         {{ $t("home.saveFunction") }}
                                     </el-button>
-                                    <el-button
-                                        size="small"
-                                        @click="resetPayoffFunction"
-                                    >
+                                    <el-button size="small" @click="resetPayoffFunction">
                                         <el-icon>
                                             <Refresh />
                                         </el-icon>
@@ -275,78 +194,41 @@
 
                                 <!-- 方法选择 -->
                                 <div style="margin-bottom: 15px">
-                                    <label
-                                        style="
+                                    <label style="
                                             display: block;
                                             margin-bottom: 5px;
                                             font-weight: 500;
-                                        "
-                                        >Method:</label
-                                    >
-                                    <el-select
-                                        v-model="payoffConfig.method"
-                                        style="width: 100%"
-                                    >
-                                        <el-option
-                                            label="Expected Value (EV)"
-                                            value="ev"
-                                        />
-                                        <el-option
-                                            label="Certainty Equivalent (CE)"
-                                            value="ce"
-                                        />
-                                        <el-option
-                                            label="Expected Utility (EU)"
-                                            value="eu"
-                                        />
+                                        ">Method:</label>
+                                    <el-select v-model="payoffConfig.method" style="width: 100%">
+                                        <el-option label="Expected Value (EV)" value="ev" />
+                                        <el-option label="Certainty Equivalent (CE)" value="ce" />
+                                        <el-option label="Expected Utility (EU)" value="eu" />
                                     </el-select>
                                 </div>
 
                                 <!-- 效用函数选择 -->
                                 <div style="margin-bottom: 15px">
-                                    <label
-                                        style="
+                                    <label style="
                                             display: block;
                                             margin-bottom: 5px;
                                             font-weight: 500;
-                                        "
-                                        >Utility Function:</label
-                                    >
-                                    <el-select
-                                        v-model="payoffConfig.utility_fn"
-                                        style="width: 100%"
-                                    >
-                                        <el-option
-                                            label="None (Expected Utility)"
-                                            value="None"
-                                        />
-                                        <el-option
-                                            label="Exponential Utility Function"
-                                            value="exp"
-                                        />
-                                        <el-option
-                                            label="Logarithmic Utility Function"
-                                            value="log"
-                                        />
+                                        ">Utility Function:</label>
+                                    <el-select v-model="payoffConfig.utility_fn" style="width: 100%">
+                                        <el-option label="None (Expected Utility)" value="None" />
+                                        <el-option label="Exponential Utility Function" value="exp" />
+                                        <el-option label="Logarithmic Utility Function" value="log" />
                                     </el-select>
                                 </div>
 
                                 <!-- 风险容忍度 -->
                                 <div style="margin-bottom: 15px">
-                                    <label
-                                        style="
+                                    <label style="
                                             display: block;
                                             margin-bottom: 5px;
                                             font-weight: 500;
-                                        "
-                                        >Risk Tolerance:</label
-                                    >
-                                    <el-input-number
-                                        v-model="payoffConfig.risk_tolerance"
-                                        :step="0.1"
-                                        :precision="2"
-                                        style="width: 100%"
-                                    />
+                                        ">Risk Tolerance:</label>
+                                    <el-input-number v-model="payoffConfig.risk_tolerance" :step="0.1" :precision="2"
+                                        style="width: 100%" />
                                 </div>
                             </div>
                         </el-card>
@@ -359,33 +241,21 @@
                                 <div class="card-header">
                                     <span class="card-title">{{
                                         $t("home.decisionTreeVisualization")
-                                    }}</span>
+                                        }}</span>
                                     <div class="interaction-controls">
-                                        <el-button
-                                            size="small"
-                                            @click="resetZoom"
-                                            :disabled="!hasGraphviz"
-                                        >
+                                        <el-button size="small" @click="resetZoom" :disabled="!hasGraphviz">
                                             <el-icon>
                                                 <Refresh />
                                             </el-icon>
                                             {{ $t("home.resetZoom") }}
                                         </el-button>
-                                        <el-button
-                                            size="small"
-                                            @click="fitGraph"
-                                            :disabled="!hasGraphviz"
-                                        >
+                                        <el-button size="small" @click="fitGraph" :disabled="!hasGraphviz">
                                             <el-icon>
                                                 <FullScreen />
                                             </el-icon>
                                             {{ $t("home.fitWindow") }}
                                         </el-button>
-                                        <el-button
-                                            size="small"
-                                            @click="toggleZoom"
-                                            :disabled="!hasGraphviz"
-                                        >
+                                        <el-button size="small" @click="toggleZoom" :disabled="!hasGraphviz">
                                             <el-icon>
                                                 <ZoomIn />
                                             </el-icon>
@@ -395,11 +265,8 @@
                                                     : $t("home.enableZoom")
                                             }}
                                         </el-button>
-                                        <el-button
-                                            size="small"
-                                            @click="showPreviewDialog = true"
-                                            :disabled="nodes.length === 0"
-                                        >
+                                        <el-button size="small" @click="showPreviewDialog = true"
+                                            :disabled="nodes.length === 0">
                                             <el-icon>
                                                 <View />
                                             </el-icon>
@@ -412,16 +279,10 @@
                             </template>
 
                             <!-- 决策树可视化区域 -->
-                            <div
-                                id="tree-container"
-                                class="tree-container"
-                            ></div>
+                            <div id="tree-container" class="tree-container"></div>
 
                             <!-- 敏感性分析结果区域 -->
-                            <div
-                                v-if="sensitivityAnalysisResult"
-                                class="sensitivity-analysis-section"
-                            >
+                            <div v-if="sensitivityAnalysisResult" class="sensitivity-analysis-section">
                                 <el-divider content-position="left">
                                     <h4>
                                         {{
@@ -434,13 +295,10 @@
                                 <div class="sensitivity-results">
                                     <div class="result-content">
                                         <div class="result-info">
-                                            <el-tag
-                                                :type="
-                                                    getNodeTypeColor(
-                                                        sensitivityAnalysisResult.node_type,
-                                                    )
-                                                "
-                                            >
+                                            <el-tag :type="getNodeTypeColor(
+                                                sensitivityAnalysisResult.node_type,
+                                            )
+                                                ">
                                                 {{
                                                     getNodeTypeName(
                                                         sensitivityAnalysisResult.node_type,
@@ -449,39 +307,23 @@
                                             </el-tag>
                                             <span class="variable-name">{{
                                                 sensitivityAnalysisResult.varname
-                                            }}</span>
+                                                }}</span>
                                         </div>
                                         <div class="result-image">
-                                            <img
-                                                :src="
-                                                    sensitivityAnalysisResult.file_url
-                                                "
-                                                :alt="
-                                                    $t(
-                                                        'home.sensitivityAnalysisChart',
-                                                    )
-                                                "
-                                                @error="handleImageError"
-                                                class="sensitivity-chart"
-                                            />
+                                            <img :src="sensitivityAnalysisResult.file_url
+                                                " :alt="$t(
+                                                    'home.sensitivityAnalysisChart',
+                                                )
+                                                    " @error="handleImageError" class="sensitivity-chart" />
                                         </div>
                                         <div class="result-actions">
-                                            <el-button
-                                                type="primary"
-                                                size="small"
-                                                @click="
-                                                    downloadSensitivityImage
-                                                "
-                                                :disabled="
-                                                    !sensitivityAnalysisResult.file_url
-                                                "
-                                            >
+                                            <el-button type="primary" size="small" @click="
+                                                downloadSensitivityImage
+                                            " :disabled="!sensitivityAnalysisResult.file_url
+                                                ">
                                                 {{ $t("home.downloadChart") }}
                                             </el-button>
-                                            <el-button
-                                                size="small"
-                                                @click="clearSensitivityResults"
-                                            >
+                                            <el-button size="small" @click="clearSensitivityResults">
                                                 {{ $t("home.clearResults") }}
                                             </el-button>
                                         </div>
@@ -495,36 +337,17 @@
         </el-container>
 
         <!-- 创建节点对话框 -->
-        <el-dialog
-            v-model="showCreateNodeDialog"
-            :title="$t('home.createNodeTitle')"
-            width="600px"
-        >
+        <el-dialog v-model="showCreateNodeDialog" :title="$t('home.createNodeTitle')" width="600px">
             <el-form :model="newNode" label-width="120px">
                 <el-form-item :label="$t('home.nodeNameLabel')">
-                    <el-input
-                        v-model="newNode.name"
-                        :placeholder="$t('home.nodeNamePlaceholder')"
-                    />
+                    <el-input v-model="newNode.name" :placeholder="$t('home.nodeNamePlaceholder')" />
                 </el-form-item>
 
                 <el-form-item :label="$t('home.nodeTypeLabel')">
-                    <el-select
-                        v-model="newNode.type"
-                        :placeholder="$t('home.nodeTypePlaceholder')"
-                    >
-                        <el-option
-                            :label="$t('home.decisionNode')"
-                            value="decision"
-                        />
-                        <el-option
-                            :label="$t('home.chanceNode')"
-                            value="chance"
-                        />
-                        <el-option
-                            :label="$t('home.terminalNode')"
-                            value="terminal"
-                        />
+                    <el-select v-model="newNode.type" :placeholder="$t('home.nodeTypePlaceholder')">
+                        <el-option :label="$t('home.decisionNode')" value="decision" />
+                        <el-option :label="$t('home.chanceNode')" value="chance" />
+                        <el-option :label="$t('home.terminalNode')" value="terminal" />
                     </el-select>
                 </el-form-item>
 
@@ -535,147 +358,67 @@
                     </el-form-item>
 
                     <el-form-item :label="$t('home.branchConfig')">
-                        <div
-                            v-for="(branch, index) in newNode.branches"
-                            :key="index"
-                            class="branch-item"
-                        >
+                        <div v-for="(branch, index) in newNode.branches" :key="index" class="branch-item">
                             <div class="branch-form">
-                                <el-form-item
-                                    :label="$t('home.branchName')"
-                                    label-width="80px"
-                                >
-                                    <el-input
-                                        v-model="branch.name"
-                                        :placeholder="
-                                            $t('home.branchNamePlaceholder')
-                                        "
-                                    />
+                                <el-form-item :label="$t('home.branchName')" label-width="80px">
+                                    <el-input v-model="branch.name" :placeholder="$t('home.branchNamePlaceholder')
+                                        " />
                                 </el-form-item>
-                                <el-form-item
-                                    :label="$t('home.value')"
-                                    label-width="80px"
-                                >
-                                    <el-input
-                                        v-model="branch.value"
-                                        :placeholder="
-                                            $t('home.valuePlaceholder')
-                                        "
-                                    />
+                                <el-form-item :label="$t('home.value')" label-width="80px">
+                                    <el-input v-model="branch.value" :placeholder="$t('home.valuePlaceholder')
+                                        " />
                                 </el-form-item>
-                                <el-form-item
-                                    :label="$t('home.targetNode')"
-                                    label-width="80px"
-                                >
-                                    <el-input
-                                        v-model="branch.target"
-                                        :placeholder="
-                                            $t('home.targetNodePlaceholder')
-                                        "
-                                    />
+                                <el-form-item :label="$t('home.targetNode')" label-width="80px">
+                                    <el-input v-model="branch.target" :placeholder="$t('home.targetNodePlaceholder')
+                                        " />
                                 </el-form-item>
                                 <el-form-item>
-                                    <el-button
-                                        type="danger"
-                                        size="small"
-                                        @click="removeBranch(index)"
-                                        >{{
-                                            $t("home.deleteBranch")
-                                        }}</el-button
-                                    >
+                                    <el-button type="danger" size="small" @click="removeBranch(index)">{{
+                                        $t("home.deleteBranch")
+                                    }}</el-button>
                                 </el-form-item>
                             </div>
                         </div>
-                        <el-button
-                            type="primary"
-                            size="small"
-                            @click="addBranch"
-                            >{{ $t("home.addBranch") }}</el-button
-                        >
+                        <el-button type="primary" size="small" @click="addBranch">{{ $t("home.addBranch") }}</el-button>
                     </el-form-item>
                 </template>
 
                 <!-- 机会节点配置 -->
                 <template v-if="newNode.type === 'chance'">
                     <el-form-item :label="$t('home.branchConfig')">
-                        <div
-                            v-for="(branch, index) in newNode.branches"
-                            :key="index"
-                            class="branch-item"
-                        >
+                        <div v-for="(branch, index) in newNode.branches" :key="index" class="branch-item">
                             <div class="branch-form">
-                                <el-form-item
-                                    :label="$t('home.branchName')"
-                                    label-width="80px"
-                                >
-                                    <el-input
-                                        v-model="branch.name"
-                                        :placeholder="
-                                            $t('home.branchNamePlaceholder')
-                                        "
-                                    />
+                                <el-form-item :label="$t('home.branchName')" label-width="80px">
+                                    <el-input v-model="branch.name" :placeholder="$t('home.branchNamePlaceholder')
+                                        " />
                                 </el-form-item>
-                                <el-form-item
-                                    :label="$t('home.probability')"
-                                    label-width="80px"
-                                >
-                                    <el-input
-                                        v-model="branch.probability"
-                                        :placeholder="
-                                            $t('home.probabilityPlaceholder')
-                                        "
-                                    />
+                                <el-form-item :label="$t('home.probability')" label-width="80px">
+                                    <el-input v-model="branch.probability" :placeholder="$t('home.probabilityPlaceholder')
+                                        " />
                                 </el-form-item>
-                                <el-form-item
-                                    :label="$t('home.value')"
-                                    label-width="80px"
-                                >
-                                    <el-input
-                                        v-model="branch.value"
-                                        :placeholder="
-                                            $t('home.valuePlaceholder')
-                                        "
-                                    />
+                                <el-form-item :label="$t('home.value')" label-width="80px">
+                                    <el-input v-model="branch.value" :placeholder="$t('home.valuePlaceholder')
+                                        " />
                                 </el-form-item>
-                                <el-form-item
-                                    :label="$t('home.targetNode')"
-                                    label-width="80px"
-                                >
-                                    <el-input
-                                        v-model="branch.target"
-                                        :placeholder="
-                                            $t('home.targetNodePlaceholder')
-                                        "
-                                    />
+                                <el-form-item :label="$t('home.targetNode')" label-width="80px">
+                                    <el-input v-model="branch.target" :placeholder="$t('home.targetNodePlaceholder')
+                                        " />
                                 </el-form-item>
                                 <el-form-item>
-                                    <el-button
-                                        type="danger"
-                                        size="small"
-                                        @click="removeBranch(index)"
-                                        >{{
-                                            $t("home.deleteBranch")
-                                        }}</el-button
-                                    >
+                                    <el-button type="danger" size="small" @click="removeBranch(index)">{{
+                                        $t("home.deleteBranch")
+                                    }}</el-button>
                                 </el-form-item>
                             </div>
                         </div>
-                        <el-button
-                            type="primary"
-                            size="small"
-                            @click="addBranch"
-                            >{{ $t("home.addBranch") }}</el-button
-                        >
+                        <el-button type="primary" size="small" @click="addBranch">{{ $t("home.addBranch") }}</el-button>
                     </el-form-item>
                 </template>
 
                 <!-- 结束节点配置 -->
                 <template v-if="newNode.type === 'terminal'">
                     <el-form-item :label="$t('home.payoffFunction')">
-                        <el-input
-                            v-model="newNode.payoffFn"
-                            :placeholder="$t('home.payoffFunctionName')"
-                        />
+                        <el-input v-model="newNode.payoffFn" :placeholder="$t('home.payoffFunctionName')" />
                     </el-form-item>
                 </template>
             </el-form>
@@ -684,46 +427,26 @@
                 <span class="dialog-footer">
                     <el-button @click="showCreateNodeDialog = false">{{
                         $t("home.cancel")
-                    }}</el-button>
+                        }}</el-button>
                     <el-button type="primary" @click="createNode">{{
                         $t("home.create")
-                    }}</el-button>
+                        }}</el-button>
                 </span>
             </template>
         </el-dialog>
 
         <!-- 编辑节点对话框 -->
-        <el-dialog
-            v-model="showEditNodeDialog"
-            :title="$t('home.editNodeTitle')"
-            width="600px"
-        >
+        <el-dialog v-model="showEditNodeDialog" :title="$t('home.editNodeTitle')" width="600px">
             <el-form :model="editingNode" label-width="120px">
                 <el-form-item :label="$t('home.nodeNameLabel')">
-                    <el-input
-                        v-model="editingNode.name"
-                        :placeholder="$t('home.nodeNamePlaceholder')"
-                    />
+                    <el-input v-model="editingNode.name" :placeholder="$t('home.nodeNamePlaceholder')" />
                 </el-form-item>
 
                 <el-form-item :label="$t('home.nodeTypeLabel')">
-                    <el-select
-                        v-model="editingNode.type"
-                        :placeholder="$t('home.nodeTypePlaceholder')"
-                        disabled
-                    >
-                        <el-option
-                            :label="$t('home.decisionNode')"
-                            value="decision"
-                        />
-                        <el-option
-                            :label="$t('home.chanceNode')"
-                            value="chance"
-                        />
-                        <el-option
-                            :label="$t('home.terminalNode')"
-                            value="terminal"
-                        />
+                    <el-select v-model="editingNode.type" :placeholder="$t('home.nodeTypePlaceholder')" disabled>
+                        <el-option :label="$t('home.decisionNode')" value="decision" />
+                        <el-option :label="$t('home.chanceNode')" value="chance" />
+                        <el-option :label="$t('home.terminalNode')" value="terminal" />
                     </el-select>
                 </el-form-item>
 
@@ -734,147 +457,69 @@
                     </el-form-item>
 
                     <el-form-item :label="$t('home.branchConfig')">
-                        <div
-                            v-for="(branch, index) in editingNode.branches"
-                            :key="index"
-                            class="branch-item"
-                        >
+                        <div v-for="(branch, index) in editingNode.branches" :key="index" class="branch-item">
                             <div class="branch-form">
-                                <el-form-item
-                                    :label="$t('home.branchName')"
-                                    label-width="80px"
-                                >
-                                    <el-input
-                                        v-model="branch.name"
-                                        :placeholder="
-                                            $t('home.branchNamePlaceholder')
-                                        "
-                                    />
+                                <el-form-item :label="$t('home.branchName')" label-width="80px">
+                                    <el-input v-model="branch.name" :placeholder="$t('home.branchNamePlaceholder')
+                                        " />
                                 </el-form-item>
-                                <el-form-item
-                                    :label="$t('home.value')"
-                                    label-width="80px"
-                                >
-                                    <el-input
-                                        v-model="branch.value"
-                                        :placeholder="
-                                            $t('home.valuePlaceholder')
-                                        "
-                                    />
+                                <el-form-item :label="$t('home.value')" label-width="80px">
+                                    <el-input v-model="branch.value" :placeholder="$t('home.valuePlaceholder')
+                                        " />
                                 </el-form-item>
-                                <el-form-item
-                                    :label="$t('home.targetNode')"
-                                    label-width="80px"
-                                >
-                                    <el-input
-                                        v-model="branch.target"
-                                        :placeholder="
-                                            $t('home.targetNodePlaceholder')
-                                        "
-                                    />
+                                <el-form-item :label="$t('home.targetNode')" label-width="80px">
+                                    <el-input v-model="branch.target" :placeholder="$t('home.targetNodePlaceholder')
+                                        " />
                                 </el-form-item>
                                 <el-form-item>
-                                    <el-button
-                                        type="danger"
-                                        size="small"
-                                        @click="removeEditBranch(index)"
-                                        >{{
-                                            $t("home.deleteBranch")
-                                        }}</el-button
-                                    >
+                                    <el-button type="danger" size="small" @click="removeEditBranch(index)">{{
+                                        $t("home.deleteBranch")
+                                    }}</el-button>
                                 </el-form-item>
                             </div>
                         </div>
-                        <el-button
-                            type="primary"
-                            size="small"
-                            @click="addEditBranch"
-                            >{{ $t("home.addBranch") }}</el-button
-                        >
+                        <el-button type="primary" size="small" @click="addEditBranch">{{ $t("home.addBranch")
+                            }}</el-button>
                     </el-form-item>
                 </template>
 
                 <!-- 机会节点配置 -->
                 <template v-if="editingNode.type === 'chance'">
                     <el-form-item :label="$t('home.branchConfig')">
-                        <div
-                            v-for="(branch, index) in editingNode.branches"
-                            :key="index"
-                            class="branch-item"
-                        >
+                        <div v-for="(branch, index) in editingNode.branches" :key="index" class="branch-item">
                             <div class="branch-form">
-                                <el-form-item
-                                    :label="$t('home.branchName')"
-                                    label-width="80px"
-                                >
-                                    <el-input
-                                        v-model="branch.name"
-                                        :placeholder="
-                                            $t('home.branchNamePlaceholder')
-                                        "
-                                    />
+                                <el-form-item :label="$t('home.branchName')" label-width="80px">
+                                    <el-input v-model="branch.name" :placeholder="$t('home.branchNamePlaceholder')
+                                        " />
                                 </el-form-item>
-                                <el-form-item
-                                    :label="$t('home.probability')"
-                                    label-width="80px"
-                                >
-                                    <el-input
-                                        v-model="branch.probability"
-                                        :placeholder="
-                                            $t('home.probabilityPlaceholder')
-                                        "
-                                    />
+                                <el-form-item :label="$t('home.probability')" label-width="80px">
+                                    <el-input v-model="branch.probability" :placeholder="$t('home.probabilityPlaceholder')
+                                        " />
                                 </el-form-item>
-                                <el-form-item
-                                    :label="$t('home.value')"
-                                    label-width="80px"
-                                >
-                                    <el-input
-                                        v-model="branch.value"
-                                        :placeholder="
-                                            $t('home.valuePlaceholder')
-                                        "
-                                    />
+                                <el-form-item :label="$t('home.value')" label-width="80px">
+                                    <el-input v-model="branch.value" :placeholder="$t('home.valuePlaceholder')
+                                        " />
                                 </el-form-item>
-                                <el-form-item
-                                    :label="$t('home.targetNode')"
-                                    label-width="80px"
-                                >
-                                    <el-input
-                                        v-model="branch.target"
-                                        :placeholder="
-                                            $t('home.targetNodePlaceholder')
-                                        "
-                                    />
+                                <el-form-item :label="$t('home.targetNode')" label-width="80px">
+                                    <el-input v-model="branch.target" :placeholder="$t('home.targetNodePlaceholder')
+                                        " />
                                 </el-form-item>
                                 <el-form-item>
-                                    <el-button
-                                        type="danger"
-                                        size="small"
-                                        @click="removeEditBranch(index)"
-                                        >{{
-                                            $t("home.deleteBranch")
-                                        }}</el-button
-                                    >
+                                    <el-button type="danger" size="small" @click="removeEditBranch(index)">{{
+                                        $t("home.deleteBranch")
+                                    }}</el-button>
                                 </el-form-item>
                             </div>
                         </div>
-                        <el-button
-                            type="primary"
-                            size="small"
-                            @click="addEditBranch"
-                            >{{ $t("home.addBranch") }}</el-button
-                        >
+                        <el-button type="primary" size="small" @click="addEditBranch">{{ $t("home.addBranch")
+                            }}</el-button>
                     </el-form-item>
                 </template>
 
                 <!-- 结束节点配置 -->
                 <template v-if="editingNode.type === 'terminal'">
                     <el-form-item :label="$t('home.payoffFunction')">
-                        <el-input
-                            v-model="editingNode.payoffFn"
-                            :placeholder="$t('home.payoffFunctionName')"
-                        />
+                        <el-input v-model="editingNode.payoffFn" :placeholder="$t('home.payoffFunctionName')" />
                     </el-form-item>
                 </template>
             </el-form>
@@ -883,32 +528,22 @@
                 <span class="dialog-footer">
                     <el-button @click="showEditNodeDialog = false">{{
                         $t("home.cancel")
-                    }}</el-button>
+                        }}</el-button>
                     <el-button type="primary" @click="saveNodeEdit">{{
                         $t("home.save")
-                    }}</el-button>
+                        }}</el-button>
                 </span>
             </template>
         </el-dialog>
 
         <!-- Probabilistic Sensitivity Analysis对话框 -->
-        <el-dialog
-            v-model="showSensitivityAnalysisDialog"
-            :title="$t('home.sensitivityAnalysisTitle')"
-            width="700px"
-            @close="clearSensitivityResults"
-        >
-            <el-form
-                :model="sensitivityAnalysisForm"
-                label-width="120px"
-                @submit.prevent
-            >
+        <el-dialog v-model="showSensitivityAnalysisDialog" :title="$t('home.sensitivityAnalysisTitle')" width="700px"
+            @close="clearSensitivityResults">
+            <el-form :model="sensitivityAnalysisForm" label-width="120px" @submit.prevent>
                 <el-form-item :label="$t('home.variableName')" required>
-                    <el-input
-                        v-model="sensitivityAnalysisForm.varname"
+                    <el-input v-model="sensitivityAnalysisForm.varname"
                         :placeholder="$t('home.variableNamePlaceholder')"
-                        @keydown.enter.prevent="performSensitivityAnalysis"
-                    />
+                        @keydown.enter.prevent="performSensitivityAnalysis" />
                 </el-form-item>
             </el-form>
 
@@ -920,13 +555,10 @@
 
                 <div class="result-summary">
                     <div class="result-info">
-                        <el-tag
-                            :type="
-                                getNodeTypeColor(
-                                    sensitivityAnalysisResult.node_type,
-                                )
-                            "
-                        >
+                        <el-tag :type="getNodeTypeColor(
+                            sensitivityAnalysisResult.node_type,
+                        )
+                            ">
                             {{
                                 getNodeTypeName(
                                     sensitivityAnalysisResult.node_type,
@@ -935,31 +567,20 @@
                         </el-tag>
                         <span class="variable-name">{{
                             sensitivityAnalysisResult.varname
-                        }}</span>
+                            }}</span>
                     </div>
 
                     <div class="result-image-container">
-                        <img
-                            :src="sensitivityAnalysisResult.file_url"
-                            :alt="$t('home.sensitivityAnalysisChart')"
-                            @error="handleImageError"
-                            class="result-image"
-                        />
+                        <img :src="sensitivityAnalysisResult.file_url" :alt="$t('home.sensitivityAnalysisChart')"
+                            @error="handleImageError" class="result-image" />
                     </div>
 
                     <div class="result-actions">
-                        <el-button
-                            type="primary"
-                            size="small"
-                            @click="downloadSensitivityImage"
-                            :disabled="!sensitivityAnalysisResult.file_url"
-                        >
+                        <el-button type="primary" size="small" @click="downloadSensitivityImage"
+                            :disabled="!sensitivityAnalysisResult.file_url">
                             {{ $t("home.downloadChart") }}
                         </el-button>
-                        <el-button
-                            size="small"
-                            @click="clearSensitivityResults"
-                        >
+                        <el-button size="small" @click="clearSensitivityResults">
                             {{ $t("home.clearResults") }}
                         </el-button>
                     </div>
@@ -970,12 +591,8 @@
                 <span class="dialog-footer">
                     <el-button @click="showSensitivityAnalysisDialog = false">{{
                         $t("home.cancel")
-                    }}</el-button>
-                    <el-button
-                        type="primary"
-                        @click="performSensitivityAnalysis"
-                        :loading="sensitivityAnalysisLoading"
-                    >
+                        }}</el-button>
+                    <el-button type="primary" @click="performSensitivityAnalysis" :loading="sensitivityAnalysisLoading">
                         {{ $t("home.analyze") }}
                     </el-button>
                 </span>
@@ -983,20 +600,12 @@
         </el-dialog>
 
         <!-- Risk Profile对话框 -->
-        <el-dialog
-            v-model="showRiskProfileDialog"
-            :title="$t('home.riskProfileTitle')"
-            width="700px"
-            @close="clearRiskProfileResults"
-        >
+        <el-dialog v-model="showRiskProfileDialog" :title="$t('home.riskProfileTitle')" width="700px"
+            @close="clearRiskProfileResults">
             <el-form :model="riskProfileForm" label-width="120px">
                 <el-form-item :label="$t('home.nodeIndex')" required>
-                    <el-input-number
-                        v-model="riskProfileForm.idx"
-                        :min="0"
-                        :max="nodes.length - 1"
-                        :placeholder="$t('home.nodeIndexPlaceholder')"
-                    />
+                    <el-input-number v-model="riskProfileForm.idx" :min="0" :max="nodes.length - 1"
+                        :placeholder="$t('home.nodeIndexPlaceholder')" />
                 </el-form-item>
 
                 <el-form-item :label="$t('home.cumulative')">
@@ -1016,26 +625,19 @@
 
                 <div class="result-summary">
                     <div class="result-info">
-                        <span class="variable-name"
-                            >{{ $t("home.nodeIndex") }}:
-                            {{ riskProfileForm.idx }}</span
-                        >
-                        <el-tag
-                            :type="
-                                riskProfileForm.cumulative
-                                    ? 'success'
-                                    : 'primary'
-                            "
-                        >
+                        <span class="variable-name">{{ $t("home.nodeIndex") }}:
+                            {{ riskProfileForm.idx }}</span>
+                        <el-tag :type="riskProfileForm.cumulative
+                            ? 'success'
+                            : 'primary'
+                            ">
                             {{
                                 riskProfileForm.cumulative
                                     ? $t("home.cumulative")
                                     : $t("home.nonCumulative")
                             }}
                         </el-tag>
-                        <el-tag
-                            :type="riskProfileForm.single ? 'warning' : 'info'"
-                        >
+                        <el-tag :type="riskProfileForm.single ? 'warning' : 'info'">
                             {{
                                 riskProfileForm.single
                                     ? $t("home.single")
@@ -1045,27 +647,16 @@
                     </div>
 
                     <div class="result-image-container">
-                        <img
-                            :src="riskProfileResult.file_url"
-                            :alt="$t('home.riskProfileChart')"
-                            @error="handleImageError"
-                            class="result-image"
-                        />
+                        <img :src="riskProfileResult.file_url" :alt="$t('home.riskProfileChart')"
+                            @error="handleImageError" class="result-image" />
                     </div>
 
                     <div class="result-actions">
-                        <el-button
-                            type="primary"
-                            size="small"
-                            @click="downloadRiskProfileImage"
-                            :disabled="!riskProfileResult.file_url"
-                        >
+                        <el-button type="primary" size="small" @click="downloadRiskProfileImage"
+                            :disabled="!riskProfileResult.file_url">
                             {{ $t("home.downloadChart") }}
                         </el-button>
-                        <el-button
-                            size="small"
-                            @click="clearRiskProfileResults"
-                        >
+                        <el-button size="small" @click="clearRiskProfileResults">
                             {{ $t("home.clearResults") }}
                         </el-button>
                     </div>
@@ -1076,36 +667,25 @@
                 <span class="dialog-footer">
                     <el-button @click="showRiskProfileDialog = false">{{
                         $t("home.cancel")
-                    }}</el-button>
-                    <el-button
-                        type="primary"
-                        @click="performRiskProfileAnalysis"
-                        :loading="riskProfileLoading"
-                    >
+                        }}</el-button>
+                    <el-button type="primary" @click="performRiskProfileAnalysis" :loading="riskProfileLoading">
                         {{ $t("home.analyze") }}
                     </el-button>
                 </span>
             </template>
         </el-dialog>
 
-        <el-dialog
-            v-model="showPreviewDialog"
-            :title="$t('home.preview') || 'Preview'"
-            width="80vw"
-            :before-close="
-                () => {
-                    showPreviewDialog = false;
-                }
-            "
-            @open="onPreviewOpen"
-        >
+        <el-dialog v-model="showPreviewDialog" :title="$t('home.preview') || 'Preview'" width="80vw" :before-close="() => {
+            showPreviewDialog = false;
+        }
+            " @open="onPreviewOpen">
             <div style="height: 80vh; width: 100%">
                 <div id="preview-graph" style="width: 100%; height: 100%"></div>
             </div>
             <template #footer>
                 <el-button size="small" @click="showPreviewDialog = false">{{
                     $t("home.close") || "Close"
-                }}</el-button>
+                    }}</el-button>
             </template>
         </el-dialog>
     </div>
@@ -1136,6 +716,23 @@ import {
 } from "@element-plus/icons-vue";
 
 const { t } = useI18n();
+
+// 使用当前页面的 origin 作为后端 API 基础地址（回退到 localhost:8000 以防 window 不可用）
+const API_BASE = (typeof window !== "undefined" ? window.location.origin : "http://localhost:8000") + "/api";
+
+// 如果后端返回带有固定 origin 的 file_url（例如 http://localhost:8000/output/..），
+// 将其 origin 替换为当前页面的 origin，保证在不同部署环境下也能正确访问。
+function normalizeFileUrl(url) {
+    if (!url) return url;
+    try {
+        const parsed = new URL(url);
+        // 仅替换 origin，保留 path/search/hash
+        return (typeof window !== 'undefined' ? window.location.origin : parsed.origin) + parsed.pathname + parsed.search + parsed.hash;
+    } catch (e) {
+        // 如果不是绝对 URL，直接返回原值
+        return url;
+    }
+}
 
 // 默认结束节点常量
 const DEFAULT_END_NODE = "DEFAULT_END";
@@ -2123,34 +1720,34 @@ const exportData = () => {
         const branches =
             node.branches && Array.isArray(node.branches)
                 ? node.branches.map((branch) => {
-                      const exportBranch = {
-                          label: branch.name || "",
-                          next: branch.target || "",
-                      };
+                    const exportBranch = {
+                        label: branch.name || "",
+                        next: branch.target || "",
+                    };
 
-                      // 添加值（如果存在）
-                      if (
-                          branch.value !== undefined &&
-                          branch.value !== null &&
-                          branch.value !== ""
-                      ) {
-                          exportBranch.value =
-                              parseFloat(branch.value) || branch.value;
-                      }
+                    // 添加值（如果存在）
+                    if (
+                        branch.value !== undefined &&
+                        branch.value !== null &&
+                        branch.value !== ""
+                    ) {
+                        exportBranch.value =
+                            parseFloat(branch.value) || branch.value;
+                    }
 
-                      // 添加概率（如果存在）
-                      if (
-                          branch.probability !== undefined &&
-                          branch.probability !== null &&
-                          branch.probability !== ""
-                      ) {
-                          exportBranch.probability =
-                              parseFloat(branch.probability) ||
-                              branch.probability;
-                      }
+                    // 添加概率（如果存在）
+                    if (
+                        branch.probability !== undefined &&
+                        branch.probability !== null &&
+                        branch.probability !== ""
+                    ) {
+                        exportBranch.probability =
+                            parseFloat(branch.probability) ||
+                            branch.probability;
+                    }
 
-                      return exportBranch;
-                  })
+                    return exportBranch;
+                })
                 : [];
 
         return {
@@ -2216,25 +1813,25 @@ const importData = () => {
                     const branches =
                         node.branches && Array.isArray(node.branches)
                             ? node.branches.map((branch) => {
-                                  const importBranch = {
-                                      name: branch.label || "",
-                                      target: branch.next || "",
-                                  };
+                                const importBranch = {
+                                    name: branch.label || "",
+                                    target: branch.next || "",
+                                };
 
-                                  // 添加值（如果存在）
-                                  if (branch.value !== undefined) {
-                                      importBranch.value =
-                                          branch.value.toString();
-                                  }
+                                // 添加值（如果存在）
+                                if (branch.value !== undefined) {
+                                    importBranch.value =
+                                        branch.value.toString();
+                                }
 
-                                  // 添加概率（如果存在）
-                                  if (branch.probability !== undefined) {
-                                      importBranch.probability =
-                                          branch.probability.toString();
-                                  }
+                                // 添加概率（如果存在）
+                                if (branch.probability !== undefined) {
+                                    importBranch.probability =
+                                        branch.probability.toString();
+                                }
 
-                                  return importBranch;
-                              })
+                                return importBranch;
+                            })
                             : [];
 
                     return {
@@ -2298,33 +1895,33 @@ const generateTree = async () => {
                     const branches =
                         node.branches && Array.isArray(node.branches)
                             ? node.branches.map((branch) => {
-                                  const exportBranch = {
-                                      label: branch.name || "",
-                                      next: branch.target || "",
-                                  };
+                                const exportBranch = {
+                                    label: branch.name || "",
+                                    next: branch.target || "",
+                                };
 
-                                  if (
-                                      branch.value !== undefined &&
-                                      branch.value !== null &&
-                                      branch.value !== ""
-                                  ) {
-                                      exportBranch.value =
-                                          parseFloat(branch.value) ||
-                                          branch.value;
-                                  }
+                                if (
+                                    branch.value !== undefined &&
+                                    branch.value !== null &&
+                                    branch.value !== ""
+                                ) {
+                                    exportBranch.value =
+                                        parseFloat(branch.value) ||
+                                        branch.value;
+                                }
 
-                                  if (
-                                      branch.probability !== undefined &&
-                                      branch.probability !== null &&
-                                      branch.probability !== ""
-                                  ) {
-                                      exportBranch.probability =
-                                          parseFloat(branch.probability) ||
-                                          branch.probability;
-                                  }
+                                if (
+                                    branch.probability !== undefined &&
+                                    branch.probability !== null &&
+                                    branch.probability !== ""
+                                ) {
+                                    exportBranch.probability =
+                                        parseFloat(branch.probability) ||
+                                        branch.probability;
+                                }
 
-                                  return exportBranch;
-                              })
+                                return exportBranch;
+                            })
                             : [];
 
                     return {
@@ -2345,15 +1942,11 @@ const generateTree = async () => {
         ElMessage.info(t("home.generatingDecisionTree"));
 
         // 调用API
-        const response = await axios.post(
-            "http://localhost:8000/api/generate-tree",
-            requestData,
-            {
-                headers: {
-                    "Content-Type": "application/json",
-                },
+        const response = await axios.post(`${API_BASE}/generate-tree`, requestData, {
+            headers: {
+                "Content-Type": "application/json",
             },
-        );
+        });
 
         if (
             response.data &&
@@ -2607,33 +2200,33 @@ const performSensitivityAnalysis = async () => {
                     const branches =
                         node.branches && Array.isArray(node.branches)
                             ? node.branches.map((branch) => {
-                                  const exportBranch = {
-                                      label: branch.name || "",
-                                      next: branch.target || "",
-                                  };
+                                const exportBranch = {
+                                    label: branch.name || "",
+                                    next: branch.target || "",
+                                };
 
-                                  if (
-                                      branch.value !== undefined &&
-                                      branch.value !== null &&
-                                      branch.value !== ""
-                                  ) {
-                                      exportBranch.value =
-                                          parseFloat(branch.value) ||
-                                          branch.value;
-                                  }
+                                if (
+                                    branch.value !== undefined &&
+                                    branch.value !== null &&
+                                    branch.value !== ""
+                                ) {
+                                    exportBranch.value =
+                                        parseFloat(branch.value) ||
+                                        branch.value;
+                                }
 
-                                  if (
-                                      branch.probability !== undefined &&
-                                      branch.probability !== null &&
-                                      branch.probability !== ""
-                                  ) {
-                                      exportBranch.probability =
-                                          parseFloat(branch.probability) ||
-                                          branch.probability;
-                                  }
+                                if (
+                                    branch.probability !== undefined &&
+                                    branch.probability !== null &&
+                                    branch.probability !== ""
+                                ) {
+                                    exportBranch.probability =
+                                        parseFloat(branch.probability) ||
+                                        branch.probability;
+                                }
 
-                                  return exportBranch;
-                              })
+                                return exportBranch;
+                            })
                             : [];
 
                     return {
@@ -2650,22 +2243,18 @@ const performSensitivityAnalysis = async () => {
         ElMessage.info(t("home.performingSensitivityAnalysis"));
 
         // 调用后端API
-        const response = await axios.post(
-            "http://localhost:8000/api/sensitivity-analysis",
-            requestData,
-            {
-                headers: {
-                    "Content-Type": "application/json",
-                },
+        const response = await axios.post(`${API_BASE}/sensitivity-analysis`, requestData, {
+            headers: {
+                "Content-Type": "application/json",
             },
-        );
+        });
 
         if (response.data && response.data.success) {
             // 处理返回的分析结果
             sensitivityAnalysisResult.value = {
                 varname: sensitivityAnalysisForm.varname.trim(),
                 node_type: response.data.node_type,
-                file_url: response.data.file_url,
+                file_url: normalizeFileUrl(response.data.file_url),
             };
             ElMessage.success(t("home.sensitivityAnalysisCompleted"));
             console.log("Sensitivity Analysis Result:", response.data);
@@ -2753,33 +2342,33 @@ const performRiskProfileAnalysis = async () => {
                     const branches =
                         node.branches && Array.isArray(node.branches)
                             ? node.branches.map((branch) => {
-                                  const exportBranch = {
-                                      label: branch.name || "",
-                                      next: branch.target || "",
-                                  };
+                                const exportBranch = {
+                                    label: branch.name || "",
+                                    next: branch.target || "",
+                                };
 
-                                  if (
-                                      branch.value !== undefined &&
-                                      branch.value !== null &&
-                                      branch.value !== ""
-                                  ) {
-                                      exportBranch.value =
-                                          parseFloat(branch.value) ||
-                                          branch.value;
-                                  }
+                                if (
+                                    branch.value !== undefined &&
+                                    branch.value !== null &&
+                                    branch.value !== ""
+                                ) {
+                                    exportBranch.value =
+                                        parseFloat(branch.value) ||
+                                        branch.value;
+                                }
 
-                                  if (
-                                      branch.probability !== undefined &&
-                                      branch.probability !== null &&
-                                      branch.probability !== ""
-                                  ) {
-                                      exportBranch.probability =
-                                          parseFloat(branch.probability) ||
-                                          branch.probability;
-                                  }
+                                if (
+                                    branch.probability !== undefined &&
+                                    branch.probability !== null &&
+                                    branch.probability !== ""
+                                ) {
+                                    exportBranch.probability =
+                                        parseFloat(branch.probability) ||
+                                        branch.probability;
+                                }
 
-                                  return exportBranch;
-                              })
+                                return exportBranch;
+                            })
                             : [];
 
                     return {
@@ -2798,20 +2387,16 @@ const performRiskProfileAnalysis = async () => {
         ElMessage.info(t("home.generatingRiskProfile"));
 
         // 调用后端API
-        const response = await axios.post(
-            "http://localhost:8000/api/risk-profile",
-            requestData,
-            {
-                headers: {
-                    "Content-Type": "application/json",
-                },
+        const response = await axios.post(`${API_BASE}/risk-profile`, requestData, {
+            headers: {
+                "Content-Type": "application/json",
             },
-        );
+        });
 
         if (response.data && response.data.success) {
             // 处理返回的分析结果
             riskProfileResult.value = {
-                file_url: response.data.file_url,
+                file_url: normalizeFileUrl(response.data.file_url),
             };
             ElMessage.success(t("home.riskProfileGeneratedSuccessfully"));
             console.log("Risk Profile Result:", response.data);
@@ -2972,6 +2557,7 @@ onMounted(() => {
     pointer-events: none;
     font-weight: 500;
 }
+
 .link {
     fill: none;
     stroke: #6ea8fe;

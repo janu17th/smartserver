@@ -1,7 +1,7 @@
 import axios from 'axios'
 
-// 配置基础 URL（根据实际后端地址调整）
-const API_BASE_URL = 'http://localhost:8000/api'
+// 使用当前页面的 origin 作为后端 API 基础地址（如果 window 不可用则回退到 localhost:8000）
+const API_BASE_URL = (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:8000') + '/api'
 
 // 创建 axios 实例
 const apiClient = axios.create({
