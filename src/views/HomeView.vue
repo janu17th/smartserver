@@ -5,10 +5,10 @@
                 <div class="header-content">
                     <h1 class="main-title">{{ $t("home.title") }}</h1>
                     <div class="header-controls">
-                        <el-select v-model="$i18n.locale" size="small" class="language-selector">
+                        <!-- <el-select v-model="$i18n.locale" size="small" class="language-selector">
                             <el-option label="English" value="en" />
                             <!-- <el-option label="中文" value="zh" /> -->
-                        </el-select>
+                        <!-- </el-select> -->
                     </div>
                 </div>
             </el-header>

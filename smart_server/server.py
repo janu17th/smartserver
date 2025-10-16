@@ -202,7 +202,6 @@ class SmartServer:
         if static_dir is None:
             # 尝试多个可能的路径
             possible_paths = [
-                os.path.join(os.path.dirname(__file__), "src", "frontend", "dist"),
                 os.path.join(os.path.dirname(__file__), "static"),
                 "static",  # 当前工作目录下的 static
             ]
